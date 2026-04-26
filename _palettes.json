@@ -1,0 +1,28 @@
+{
+    "nextPaletteID": 2,
+    "palettes": {
+        "custom1": {
+            "id": "custom1",
+            "name": "Persomify",
+            "colors": [
+                "#000000",
+                "#FFFFFF",
+                "#C40007",
+                "#F780FF",
+                "#E39400",
+                "#FFFF00",
+                "#398277",
+                "#C4FF85",
+                "#233A96",
+                "#9EFCFF",
+                "#9260C4",
+                "#AF82C2",
+                "#41365E",
+                "#FFEAC7",
+                "#94570C",
+                "#140D30"
+            ],
+            "custom": true
+        }
+    }
+}

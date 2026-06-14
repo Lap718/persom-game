@@ -12,7 +12,8 @@
         "arcade-story": "github:microsoft/arcade-storytelling#v1.0.3",
         "arcade-character-animations": "github:microsoft/arcade-character-animations#v0.0.2",
         "pxt-icon-editor": "github:WoofWoofCodes/pxt-icon-editor#v0.0.1",
-        "Custom Systemmenu Options": "github:meeeeeeeep1/custom-systemmenu-options#55a5f850d6debf3fa843202a6cd96b5004f8eb23"
+        "Custom Systemmenu Options": "github:meeeeeeeep1/custom-systemmenu-options#55a5f850d6debf3fa843202a6cd96b5004f8eb23",
+        "controller": "*"
     },
     "files": [
         "main.blocks",

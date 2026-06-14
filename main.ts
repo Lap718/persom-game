@@ -50,24 +50,66 @@ scene.onOverlapTile(SpriteKind.Player, assets.tile`BrickWall4`, function (sprite
     music.play(music.createSong(hex`0078000408020302001c000c960064006d019001000478002c010000640032000000000a060005600000000400012204000800012508000c0001290c001000012210001400012514001800012918001c0001221c002000012520002400012024002800012428002c0001272c003000012030003400012434003800012738003c0001243c004000012004001c00100500640000041e000004000000000000000000000000000a040004300000000400011d08000c00011d10001400011d18001c00011d20002400011b28002c00011b30003400011b38003c00011b09010e02026400000403780000040a000301000000640001c80000040100000000640001640000040100000000fa0004af00000401c80000040a00019600000414000501006400140005010000002c0104dc00000401fa0000040a0001c8000004140005d0076400140005d0070000c800029001f40105c201f4010a0005900114001400039001000005c201f4010500058403050032000584030000fa00049001000005c201f4010500058403c80032000584030500640005840300009001049001000005c201f4010500058403c80064000584030500c8000584030000f40105ac0d000404a00f00000a0004ac0d2003010004a00f0000280004ac0d9001010004a00f0000280002d00700040408070f0064000408070000c80003c800c8000e7d00c80019000e64000f0032000e78000000fa00032c01c8000ee100c80019000ec8000f0032000edc000000fa0003f401c8000ea901c80019000e90010f0032000ea4010000fa0001c8000004014b000000c800012c01000401c8000000c8000190010004012c010000c80002c800000404c8000f0064000496000000c80002c2010004045e010f006400042c010000640002c409000404c4096400960004f6090000f40102b80b000404b80b64002c0104f40b0000f401022003000004200300040a000420030000ea01029001000004900100040a000490010000900102d007000410d0076400960010d0070000c8003c000000010001100800090001141000110001101800190001142000210001102800290001143000310001103400350001143800390001103c003d000114`), music.PlaybackMode.LoopingInBackground)
     Level = 1
 })
-controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
-    SaveData("…")
-    if ((PersomSprite.tileKindAt(TileDirection.Top, assets.tile`GrassFloor48`) || PersomSprite.tileKindAt(TileDirection.Top, assets.tile`GrassFloor49`)) && PlayerAction == "None") {
-        PlayerAction = "EditingSign"
-        timer.background(function () {
-            story.showPlayerChoices("EDIT PAGE 1", "EDIT PAGE 2", "CLOSE EDITOR")
-            if (!(story.checkLastAnswer("CLOSE EDITOR"))) {
-                if (story.checkLastAnswer("EDIT PAGE 1")) {
-                    TemporaryStringVar = "a"
-                } else {
-                    TemporaryStringVar = "b"
-                }
-                blockSettings.writeString("SignText" + Level + TemporaryStringVar, game.askForString("SIGNPOST TEXT EDITOR", 64, true))
-            }
-        })
+function GetSignText () {
+    SignTextMisc = ""
+    if (Math.percentChance(50)) {
+        SignStatus = "."
+    } else {
+        if (Math.percentChance(50)) {
+            SignStatus = "?"
+        }
+        if (Math.percentChance(50)) {
+            SignStatus = "!"
+        }
     }
-    PlayerAction = "None"
-})
+    if (Math.percentChance(50) && SignStatus == ".") {
+        SignStatus = "" + SignStatus + "."
+    } else {
+        if (Math.percentChance(50)) {
+            SignStatus = "" + SignStatus + "?"
+        }
+        if (Math.percentChance(50)) {
+            SignStatus = "" + SignStatus + "!"
+        }
+    }
+    if (Math.percentChance(50)) {
+        SignTextMisc = "" + SignTextMisc + "Someone once told me \""
+        SignStatus = "" + SignStatus + "\""
+    } else {
+        if (Math.percentChance(50)) {
+            SignTextMisc = "" + SignTextMisc + "Did you know that "
+            SignStatus = "?"
+        }
+    }
+    if (Math.percentChance(50)) {
+        SignTextMisc = "" + SignTextMisc + "You"
+    } else {
+        if (Math.percentChance(50)) {
+            SignTextMisc = "" + SignTextMisc + "Humans"
+        } else {
+            SignTextMisc = "" + SignTextMisc + "Birds"
+        }
+    }
+    if (Math.percentChance(50)) {
+        SignTextMisc = "" + SignTextMisc + " are ALIVE"
+    } else if (Math.percentChance(50)) {
+        SignTextMisc = "" + SignTextMisc + " can MOVE"
+    } else {
+        SignTextMisc = "" + SignTextMisc + " are REAL"
+    }
+    SignTextMisc = "" + SignTextMisc + SignStatus
+    if (Math.percentChance(50)) {
+        SignTextMisc = "" + SignTextMisc + " - "
+        if (Math.percentChance(25)) {
+            SignTextMisc = "" + SignTextMisc + "Harmonica"
+        } else if (Math.percentChance(25)) {
+            SignTextMisc = "" + SignTextMisc + "Egrovoka"
+        } else {
+            SignTextMisc = "" + SignTextMisc + "???"
+        }
+    }
+    return SignTextMisc
+}
 scene.onOverlapTile(SpriteKind.Player, assets.tile`myTile`, function (sprite, location) {
     tileUtil.setWalls(assets.tile`GrassFloor59`, true)
     tileUtil.setWalls(assets.tile`GrassFloor87`, false)
@@ -754,7 +796,7 @@ controller.anyButton.onEvent(ControllerButtonEvent.Pressed, function () {
     )
 })
 scene.onOverlapTile(SpriteKind.Player, assets.tile`GrassFloor48`, function (sprite, location) {
-    textSprite = textsprite.create("A:READ B:EDIT", 9, 15)
+    textSprite = textsprite.create("PRESS A TO READ", 9, 15)
     textSprite.setFlag(SpriteFlag.StayInScreen, true)
     sprites.destroy(textSprite, effects.bubbles, 500)
 })
@@ -784,22 +826,10 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
             c e e e e e e e e e e e e e c 
             c c c c c c c c c c c c c c c 
             `)
-        timer.background(function () {
-            game.showLongText(blockSettings.readString("SignText" + Level + "a"), DialogLayout.Top)
-        })
-        game.showLongText(blockSettings.readString("SignText" + Level + "b"), DialogLayout.Top)
+        game.showLongText(GetSignText(), DialogLayout.Top)
+        pauseUntil(() => !(PersomSprite.tileKindAt(TileDirection.Top, assets.tile`GrassFloor48`) || PersomSprite.tileKindAt(TileDirection.Top, assets.tile`GrassFloor49`)))
+        PlayerAction = "None"
     }
-    if (PersomSprite.tileKindAt(TileDirection.Top, assets.tile`BrickWall1`)) {
-        tiles.placeOnTile(PersomSprite, tiles.getTileLocation(blockSettings.readNumberArray("LevelLocation")[0], 0))
-        console.logValue("Spot", "Column " + blockSettings.readNumberArray("LevelLocation")[0] + ", row" + blockSettings.readNumberArray("LevelLocation")[1])
-        Level = blockSettings.readNumber("LevelNumber")
-        tiles.setCurrentTilemap(levelIndex[1])
-        music.stopAllSounds()
-        music.play(audioIndex[blockSettings.readNumber("LevelNumber")], music.PlaybackMode.LoopingInBackground)
-        LoadedFromSave = true
-    }
-    pauseUntil(() => !(PersomSprite.tileKindAt(TileDirection.Top, assets.tile`GrassFloor48`) || PersomSprite.tileKindAt(TileDirection.Top, assets.tile`GrassFloor49`)))
-    PlayerAction = "None"
 })
 scene.onOverlapTile(SpriteKind.Player, assets.tile`GrassFloor42`, function (sprite7, location7) {
     sprite7.setImage(img`
@@ -824,17 +854,6 @@ scene.onOverlapTile(SpriteKind.Player, assets.tile`GrassFloor42`, function (spri
 scene.onOverlapTile(SpriteKind.Player, assets.tile`GrassFloor93`, function (sprite, location) {
     tileUtil.setWalls(assets.tile`GrassFloor91`, true)
 })
-function SaveData (Label: string) {
-    textSprite = textsprite.create(Label, 15, 1)
-    textSprite.setStayInScreen(true)
-    textSprite.setFlag(SpriteFlag.RelativeToCamera, true)
-    blockSettings.writeNumber("LevelNumber", Level)
-    console.logValue("Level", 0)
-    pause(500)
-    sprites.destroyAllSpritesOfKind(SpriteKind.Text)
-    blockSettings.writeNumberArray("LevelLocation", [PersomSprite.tilemapLocation().column, PersomSprite.tilemapLocation().row])
-    console.logValue("Spot", "column" + PersomSprite.tilemapLocation().column + ", row" + PersomSprite.tilemapLocation().row)
-}
 scene.onOverlapTile(SpriteKind.Player, assets.tile`BrickWallTop1`, function (sprite, location) {
     if (Level == 6) {
         tiles.setWallAt(tiles.getTileLocation(6, 5), false)
@@ -927,7 +946,7 @@ scene.onOverlapTile(SpriteKind.Player, assets.tile`BrickWallTop8`, function (spr
     music.play(music.createSong(hex`0078000408040402001c000c960064006d019001000478002c010000640032000000000a060005780000000400012008000c0001200c001000012418001c00012020002400012924002800012528002c00012230003400012938003c00012540004400012244004800012548004c00012758005c0001295c006000012460006400012068006c0001226c007000012570007400012778007c00012c7c008000012904001c00100500640000041e000004000000000000000000000000000a04000448000000040001081000140001081400180001082000240001083000340001083400380001084000440001085000540001085400580001085c006000010870007400010874007800010805001c000f0a006400f4010a0000040000000000000000000000000000000002780000000400011d08000c00011d0c001000011918001c00011d20002400011924002800011b28002c00011d30003400011d38003c00012040004400011d44004800011948004c00011958005c0001195c006000011d60006400011d68006c00011e6c007000011b70007400011978007c00011d7c008000012009010e02026400000403780000040a000301000000640001c80000040100000000640001640000040100000000fa0004af00000401c80000040a00019600000414000501006400140005010000002c0104dc00000401fa0000040a0001c8000004140005d0076400140005d0070000c800029001f40105c201f4010a0005900114001400039001000005c201f4010500058403050032000584030000fa00049001000005c201f4010500058403c80032000584030500640005840300009001049001000005c201f4010500058403c80064000584030500c8000584030000f40105ac0d000404a00f00000a0004ac0d2003010004a00f0000280004ac0d9001010004a00f0000280002d00700040408070f0064000408070000c80003c800c8000e7d00c80019000e64000f0032000e78000000fa00032c01c8000ee100c80019000ec8000f0032000edc000000fa0003f401c8000ea901c80019000e90010f0032000ea4010000fa0001c8000004014b000000c800012c01000401c8000000c8000190010004012c010000c80002c800000404c8000f0064000496000000c80002c2010004045e010f006400042c010000640002c409000404c4096400960004f6090000f40102b80b000404b80b64002c0104f40b0000f401022003000004200300040a000420030000ea01029001000004900100040a000490010000900102d007000410d0076400960010d0070000c8007e000000010001100800090001131000110001101400150001101800190001132000210001102800290001133000310001103400350001103800390001134000410001104800490001135000510001105400550001105800590001135c005d0001106800690001137000710001117400750001117800790001137c007d000113`), music.PlaybackMode.LoopingInBackground)
 })
 scene.onOverlapTile(SpriteKind.Player, assets.tile`GrassFloor49`, function (sprite, location) {
-    textSprite = textsprite.create("A:READ B:EDIT", 7, 15)
+    textSprite = textsprite.create("PRESS A TO READ", 7, 15)
     textSprite.setFlag(SpriteFlag.StayInScreen, true)
     sprites.destroy(textSprite, effects.bubbles, 500)
 })
@@ -984,11 +1003,9 @@ scene.onOverlapTile(SpriteKind.Player, assets.tile`GrassFloor59`, function (spri
 let ShadowOverlay: Sprite = null
 let TreeOverlay: Sprite = null
 let textSprite: TextSprite = null
-let TemporaryStringVar = ""
+let SignStatus = ""
+let SignTextMisc = ""
 let WallOverlay: Sprite = null
-let LoadedFromSave = false
-let audioIndex: music.Playable[] = []
-let levelIndex: tiles.TileMapData[] = []
 let Level = 0
 let PersomSprite: Sprite = null
 let PlayerAction = ""
@@ -1036,31 +1053,9 @@ timer.background(function () {
 tiles.setCurrentTilemap(tilemap`level2`)
 tiles.placeOnTile(PersomSprite, tiles.getTileLocation(3, 2))
 Level = 2
-levelIndex = [
-tilemap`level1`,
-tilemap`level2`,
-tilemap`level3`,
-tilemap`level4`,
-tilemap`level5`,
-tilemap`level6`,
-tilemap`level7`,
-tilemap`level8`
-]
-audioIndex = [
-music.createSong(assets.song`Back In the Lands`),
-music.createSong(assets.song`Back In the Lands`),
-music.createSong(assets.song`Back In the Lands`),
-music.createSong(assets.song`Backsurt`),
-music.createSong(hex`0078000408020503001c0001dc00690000045e0100040000000000000000000005640001040003300000000800011b08001000011d10001800011b18002000011d20002800011928003000011b30003800011938004000011b05001c000f0a006400f4010a0000040000000000000000000000000000000002480000000400011b08000c00011d0c001000011b14001800011d18001c00011b1c002000011920002400011828002c0001162c003000011834003800011638003c0001183c004000011b06001c00010a006400f401640000040000000000000000000000000000000002600000000400012204000800012508000c0001250c001000012210001400012514001800012518001c0001221c002000012020002400011e24002800012428002c0001242c003000011e30003400012434003800012438003c00011e3c004000012007001c00020a006400f401640000040000000000000000000000000000000003180004000800011410001400011424002800011630003400011609010e02026400000403780000040a000301000000640001c80000040100000000640001640000040100000000fa0004af00000401c80000040a00019600000414000501006400140005010000002c0104dc00000401fa0000040a0001c8000004140005d0076400140005d0070000c800029001f40105c201f4010a0005900114001400039001000005c201f4010500058403050032000584030000fa00049001000005c201f4010500058403c80032000584030500640005840300009001049001000005c201f4010500058403c80064000584030500c8000584030000f40105ac0d000404a00f00000a0004ac0d2003010004a00f0000280004ac0d9001010004a00f0000280002d00700040408070f0064000408070000c80003c800c8000e7d00c80019000e64000f0032000e78000000fa00032c01c8000ee100c80019000ec8000f0032000edc000000fa0003f401c8000ea901c80019000e90010f0032000ea4010000fa0001c8000004014b000000c800012c01000401c8000000c8000190010004012c010000c80002c800000404c8000f0064000496000000c80002c2010004045e010f006400042c010000640002c409000404c4096400960004f6090000f40102b80b000404b80b64002c0104f40b0000f401022003000004200300040a000420030000ea01029001000004900100040a000490010000900102d007000410d0076400960010d0070000c800480000000100011008000900010f0c000d00011014001500010f1800190001101c001d00010f20002100011328002900010f2c002d00011334003500010f3800390001133c003d00010f`),
-music.createSong(assets.song`Pumped Dump1`),
-music.createSong(assets.song`Forth in the Forest`),
-music.createSong(assets.song`Forth in the Forest0`)
-]
 if (!(blockSettings.exists("EnableShadowOverlays"))) {
-    SaveData("LOADING...")
-    blockSettings.writeString("EnableShadowOverlays", "T")
+    blockSettings.writeString("EnableShadowOverlays", "F")
 }
-LoadedFromSave = false
 menu.addmenuoption("TOGGLE SHADOWS", img`
     ................................
     ................................
@@ -1282,7 +1277,4 @@ game.onUpdateInterval(5000, function () {
             })
         }
     }
-})
-game.onUpdateInterval(15000, function () {
-    SaveData("SAVING...")
 })
